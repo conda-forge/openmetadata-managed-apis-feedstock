@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
+schema_version: 1
+
+context:
+  name: openmetadata-managed-apis
+  version: "2.1.1.0"
+
+package:
+  name: ${{ name|lower }}
+  version: ${{ version }}
+
+source:
+  url: https://files.pythonhosted.org/packages/source/o/openmetadata-managed-apis/openmetadata_managed_apis-${{ version }}.tar.gz
+  sha256: ace83ef0ac471ffbb168b90549f604da815edbdf344b5ec414164410fa63e59f
+
+build:
+  number: 1
+  noarch: python
+  script: ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+
+requirements:
+  host:
+    - python ${{ python_min }}.*
+    - setuptools >=70.3.0,<70.4.dev0
+    - pip
+  run:
+    - apache-airflow-providers-fab >=1.0.0
+    - packaging >=20.0
+    - python >=${{ python_min }}
+    - pendulum >=3.0,<4.dev0
+    - apache-airflow >=2.2.2
+    - flask ==3.1.3
+    - flask-admin ==1.6.0
+    - apache-airflow-core >=3.0.2,<3.1.0
+    # Pip Check Error cryptography 46.0.1 has requirement cffi>=2.0.0; python_full_version >= "3.9" and platform_python_implementation != "PyPy", but you have cffi 1.17.1.
+
+tests:
+  - python:
+      imports:
+        - openmetadata_managed_apis
+      pip_check: true
+      python_version:
+        - ${{ python_min }}.*
+        - "*"
+
+about:
+  summary: Airflow REST APIs to create and manage DAGS
+  license: Apache-2.0
+  license_file: LICENSE
+  homepage: https://open-metadata.org/
+  repository: https://github.com/open-metadata/OpenMetadata
+
+extra:
+  recipe-maintainers:
+    - rxm7706
